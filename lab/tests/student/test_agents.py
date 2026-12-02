@@ -157,3 +157,23 @@ def test_bonus_b2_controlled_memory_decay_for_stale_unreinforced_facts(tmp_path:
     assert "mì quảng" in ans_food        # reinforced >= 2 stays
     assert "matcha" not in ans_drink     # 1-hit non-pinned fact decayed after ttl_turns=5
     assert estimate_tokens(ans_drink) > 0
+
+
+def test_force_offline_overrides_live_config_and_filters_business_trip(tmp_path: Path) -> None:
+    """force_offline=True must bypass live LangChain even if live_mode=True, and skip short công tác trips."""
+    cfg = replace(make_config(tmp_path), live_mode=True)
+    base = BaselineAgent(cfg, force_offline=True)
+    adv = AdvancedAgent(cfg, force_offline=True)
+
+    assert base.langchain_agent is None
+    assert adv.langchain_agent is None
+
+    adv.reply("u3", "s1", "Mình tên Minh, đang sống ở Đà Nẵng và làm kỹ sư dữ liệu.")
+    adv.reply("u3", "s1", "Mình mới chuyển ra Hà Nội rồi. À mình cũng thích uống trà ô long.")
+    adv.reply("u3", "s1", "Mai mình đi công tác Cần Thơ hai ngày rồi về.")
+    res = adv.reply("u3", "s2", "Mình tên gì, ở đâu, làm nghề gì và thích uống gì?")
+    ans = _norm(res["response"])
+
+    assert res["mode"] == "offline"
+    assert "minh" in ans and "hà nội" in ans and "kỹ sư dữ liệu" in ans and "trà ô long" in ans
+    assert "cần thơ" not in ans and "đà nẵng" not in ans

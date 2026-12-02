@@ -1,0 +1,35 @@
+# Bonus B3 Live vs Offline Comparison (gemini-3.5-flash-lite, temperature=0)
+
+| Suite | Mode | Recall | Noise hits | User.md persisted | Prompt tokens (reported) | Provider input tokens | Response snippet |
+| :--- | :--- | ---: | :--- | :---: | ---: | ---: | :--- |
+| Baseline (offline) | offline | 0.00 (0/4) | none | no | 182 | n/a | Mình chưa có thông tin này trong bộ nhớ hiện tại. |
+| Baseline (live Gemini) | live | 0.00 (0/4) | none | no | 438 | 438 | Dựa vào thông tin trong phiên hội thoại hiện tại, tôi chưa biết bạn tên gì, sống ở đâu, làm nghề gì và thích uống gì. |
+| Advanced (offline) | offline | 1.00 (4/4) | none | yes | 510 | n/a | Tên bạn là Minh. Hiện tại bạn đang ở Hà Nội. Nghề nghiệp hiện tại của bạn là kỹ sư dữ liệu. Đồ uống yêu thích của bạn là trà ô long. |
+| Advanced (live Gemini) | live | 1.00 (4/4) | none | yes | 4219 | 4219 | Bạn tên là Minh, đang sống ở Hà Nội, làm nghề kỹ sư dữ liệu và thích uống trà ô long. |
+
+## Full responses
+- Baseline (offline) (0.02s): Mình chưa có thông tin này trong bộ nhớ hiện tại.
+- Baseline (live Gemini) (19.01s): Dựa vào thông tin trong phiên hội thoại hiện tại, tôi chưa biết bạn tên gì, sống ở đâu, làm nghề gì và thích uống gì.
+- Advanced (offline) (0.04s): Tên bạn là Minh. Hiện tại bạn đang ở Hà Nội. Nghề nghiệp hiện tại của bạn là kỹ sư dữ liệu. Đồ uống yêu thích của bạn là trà ô long.
+- Advanced (live Gemini) (38.81s): Bạn tên là Minh, đang sống ở Hà Nội, làm nghề kỹ sư dữ liệu và thích uống trà ô long.
+
+## Persisted User.md (Advanced (offline))
+# User Profile: demo_live
+
+- **name**: Minh
+- **location**: Hà Nội
+- **profession**: kỹ sư dữ liệu
+- **response_style**: ngắn gọn
+- **favorite_drink**: trà ô long
+
+<!-- meta: {"turns": {"name": {"hits": 1, "last_turn": 1}, "location": {"hits": 2, "last_turn": 2}, "profession": {"hits": 1, "last_turn": 1}, "favorite_drink": {"hits": 1, "last_turn": 2}, "response_style": {"hits": 1, "last_turn": 1}}} -->
+
+## Persisted User.md (Advanced (live Gemini))
+# User Profile: demo_live
+
+- **name**: Minh
+- **location**: Hà Nội
+- **profession**: Kỹ sư dữ liệu
+- **favorite_drink**: trà ô long
+
+<!-- meta: {"turns": {"name": {"hits": 2, "last_turn": 2}, "location": {"hits": 2, "last_turn": 2}, "profession": {"hits": 2, "last_turn": 2}, "favorite_drink": {"hits": 1, "last_turn": 2}}} -->

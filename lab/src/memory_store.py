@@ -177,7 +177,11 @@ def _extract_location(sentence: str) -> tuple[str, float] | None:
         for name, pos in locs:
             window = low[max(0, pos - 28):pos]
             after = low[pos:min(len(low), pos + len(name) + 28)]
-            if any(neg in window for neg in _NEGATED_LOC_PREFIX) or "chỉ là nơi" in after:
+            if (
+                any(neg in window for neg in _NEGATED_LOC_PREFIX)
+                or any(noise in window for noise in _NOISE_LOCATION_MARKERS)
+                or "chỉ là nơi" in after
+            ):
                 continue
             score = pos  # later correction naturally wins if tie
             if any(pos_kw in window for pos_kw in _POSITIVE_LOC_PREFIX):
@@ -213,7 +217,7 @@ def _extract_profession(sentence: str) -> tuple[str, float] | None:
 
     patterns = (
         r"(?:giờ chuyển sang|chuyển sang làm|chuyển sang|nghề nghiệp hiện tại(?: vẫn)? là|nghề(?: của mình)?(?: hiện tại)?(?: vẫn)? là|nghề:\s*)\s*([A-Za-zÀ-ỹ0-9][A-Za-zÀ-ỹ0-9\s/-]{2,40}?)(?=[,.!?]|$|\s+(?:chứ|nữa|cho|ở|nhé|và|còn))",
-        r"(?:đang làm|mình làm)\s+([A-Za-zÀ-ỹ0-9][A-Za-zÀ-ỹ0-9\s/-]{2,40}?)(?=[,.!?]|$|\s+(?:chứ|nữa|cho|tại|ở|nhé|và))",
+        r"(?:đang làm|mình làm|và làm)\s+([A-Za-zÀ-ỹ0-9][A-Za-zÀ-ỹ0-9\s/-]{2,40}?)(?=[,.!?]|$|\s+(?:chứ|nữa|cho|tại|ở|nhé|và))",
         r"\btên\s+[^,.!?]+,\s*nghề\s+([A-Za-zÀ-ỹ0-9][A-Za-zÀ-ỹ0-9\s/-]{2,40}?)(?=[,.!?]|$)",
     )
     for pat in patterns:
@@ -291,7 +295,7 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
                 updates["response_style"] = (", ".join(style_parts), conf)
 
         drink_m = re.search(
-            r"(?:đồ uống yêu thích(?:\s+của mình)?\s+là|vẫn uống|thích[^.]*?\bvà\s+)(cà phê[^,.!?]*|trà[^,.!?]*|matcha[^,.!?]*)",
+            r"(?:đồ uống yêu thích(?:\s+của mình)?\s+là|vẫn uống|thích uống|thích[^.]*?\bvà)\s+(cà phê[^,.!?]*|trà[^,.!?]*|matcha[^,.!?]*)",
             sent,
             re.I,
         )

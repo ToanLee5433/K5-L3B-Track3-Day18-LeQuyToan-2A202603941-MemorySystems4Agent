@@ -10,7 +10,7 @@ from memory_store import (
     estimate_tokens,
     extract_profile_updates,
 )
-from model_provider import build_chat_model
+from model_provider import build_chat_model, input_tokens_from_usage, message_text, turn_messages
 
 
 @dataclass
@@ -27,10 +27,16 @@ class BaselineAgent:
         self.config = config or load_config()
         self.force_offline = force_offline
         self.sessions: dict[str, SessionState] = {}
-        self.langchain_agent = None
+        self.langchain_agent = (
+            self._maybe_build_langchain_agent()
+            if (not force_offline and self.config.live_mode)
+            else None
+        )
 
     def reply(self, user_id: str, thread_id: str, message: str) -> dict[str, Any]:
         """Return agent response and token accounting for this thread."""
+        if self.langchain_agent is not None and not self.force_offline:
+            return self._reply_live(thread_id, message)
         return self._reply_offline(thread_id, message)
 
     def token_usage(self, thread_id: str) -> int:
@@ -75,5 +81,42 @@ class BaselineAgent:
         session.prompt_tokens_processed += turn_prompt
         return {"response": reply_text, "prompt_tokens": turn_prompt, "mode": "offline"}
 
+    def _reply_live(self, thread_id: str, message: str) -> dict[str, Any]:
+        session = self.sessions.setdefault(thread_id, SessionState())
+        session.messages.append({"role": "user", "content": message})
+
+        result = self.langchain_agent.invoke(
+            {"messages": [{"role": "user", "content": message}]},
+            config={"configurable": {"thread_id": thread_id}},
+        )
+        tmsgs = turn_messages(result["messages"])
+        reply_text = message_text(tmsgs[-1]) if tmsgs else ""
+        provider_in = input_tokens_from_usage(tmsgs)
+        turn_prompt = (
+            provider_in
+            if provider_in is not None
+            else sum(estimate_tokens(m["content"]) for m in session.messages)
+        )
+
+        session.messages.append({"role": "assistant", "content": reply_text})
+        session.token_usage += estimate_tokens(message) + estimate_tokens(reply_text)
+        session.prompt_tokens_processed += turn_prompt
+        return {
+            "response": reply_text,
+            "prompt_tokens": turn_prompt,
+            "provider_input_tokens": provider_in,
+            "mode": "live",
+        }
+
     def _maybe_build_langchain_agent(self):
-        return build_chat_model(self.config.model)
+        from langchain.agents import create_agent
+        from langgraph.checkpoint.memory import InMemorySaver
+
+        return create_agent(
+            model=build_chat_model(self.config.model),
+            system_prompt=(
+                "Bạn là trợ lý AI hữu ích. Chỉ trả lời dựa trên thông tin có trong "
+                "phiên hội thoại hiện tại; nếu không thấy trong phiên này thì nói rõ là chưa biết."
+            ),
+            checkpointer=InMemorySaver(),
+        )
