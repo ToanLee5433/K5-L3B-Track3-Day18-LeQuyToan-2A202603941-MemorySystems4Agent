@@ -1,0 +1,12 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Admin\AppData\Local\Programs\Python\Python312\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Admin\Downloads\Lap VinAI\K5-L3B-Track3-Day18-LeQuyToan-2A202603941-MemorySystems4Agent
+configfile: lab\config\pytest.ini
+plugins: anyio-4.16.0, platformdirs-4.14.5
+collecting ... collected 6 items / 4 deselected / 2 selected
+
+lab/tests/student/test_agents.py::test_bonus_b1_confidence_threshold_filters_uncertain_claims PASSED [ 50%]
+lab/tests/student/test_agents.py::test_bonus_b2_controlled_memory_decay_for_stale_unreinforced_facts PASSED [100%]
+
+======================= 2 passed, 4 deselected in 0.20s =======================
