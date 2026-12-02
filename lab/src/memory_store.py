@@ -240,7 +240,6 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
         low = sent.casefold()
         conf = _sentence_confidence(sent)
 
-        # 1. Name
         name_m = re.search(
             r"(?:mình tên là|tên mình là|tên đầy đủ là|tên)\s+([A-ZÀ-Ỹa-zà-ỹ0-9][A-Za-zÀ-ỹ0-9\s]{1,35}?)(?=[,.!?]|$|\s+(?:và|hiện|đang|nghề|nơi|còn))",
             sent,
@@ -251,17 +250,14 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
             if name_val and len(name_val.split()) <= 4 and "nhắc lại" not in name_val.casefold():
                 updates["name"] = (name_val, conf)
 
-        # 2. Location
         loc_hit = _extract_location(sent)
         if loc_hit is not None:
             updates["location"] = loc_hit
 
-        # 3. Profession
         prof_hit = _extract_profession(sent)
         if prof_hit is not None:
             updates["profession"] = prof_hit
 
-        # 4. Response style
         if any(
             k in low
             for k in (
@@ -294,7 +290,6 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
                     style_parts.remove("bullet ngắn")
                 updates["response_style"] = (", ".join(style_parts), conf)
 
-        # 5. Favorite drink
         drink_m = re.search(
             r"(?:đồ uống yêu thích(?:\s+của mình)?\s+là|vẫn uống|thích[^.]*?\bvà\s+)(cà phê[^,.!?]*|trà[^,.!?]*|matcha[^,.!?]*)",
             sent,
@@ -305,7 +300,6 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
             if drink:
                 updates["favorite_drink"] = (drink, conf)
 
-        # 6. Favorite food
         food_m = re.search(
             r"(?:món ăn yêu thích(?:\s+của mình)?\s+là|buổi trưa mình ăn)\s+([A-Za-zÀ-ỹ\s]{2,30}?)(?=[,.!?]|$|\s+(?:và thấy|nhưng))",
             sent,
@@ -316,7 +310,6 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
             if food:
                 updates["favorite_food"] = (food, conf)
 
-        # 7. Pet
         pet_m = re.search(
             r"(?:nuôi một bé|nuôi|con)\s+(corgi(?:\s+tên\s+\w+)?|mèo(?:\s+tên\s+\w+)?|chó(?:\s+tên\s+\w+)?)",
             sent,
@@ -325,7 +318,6 @@ def extract_profile_updates_with_confidence(message: str) -> dict[str, tuple[str
         if pet_m:
             updates["pet"] = (pet_m.group(1).strip(), conf)
 
-        # 8. Technical interests
         if any(k in low for k in ("thích python", "quan tâm nhiều đến", "vẫn thích python", "dài hạn: mình thích")):
             tech_m = re.search(
                 r"(?:thích|quan tâm nhiều đến)\s+([A-Za-zÀ-ỹ0-9,\s]+?)(?=[.!?]|$|\s+và\s+(?:cà phê|cách trình bày|cách giải thích))",

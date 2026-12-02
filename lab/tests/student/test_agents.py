@@ -116,13 +116,8 @@ def test_compact_reduces_prompt_load_on_long_thread(tmp_path: Path) -> None:
     assert 0 < adv.prompt_token_usage("long_thread") < base.prompt_token_usage("long_thread")
 
 
-# ---------------------------------------------------------------------------
-# Bonus B1 & B2 checks (run offline, compared before/after)
-# ---------------------------------------------------------------------------
-
-
 def test_bonus_b1_confidence_threshold_filters_uncertain_claims(tmp_path: Path) -> None:
-    """B1: low-confidence hedged text is blocked at threshold=0.7 but accepted at 0.4."""
+    """Low-confidence hedged text is blocked at threshold=0.7 but accepted at 0.4."""
     hedged = "Hình như mình đang sống ở Cần Thơ, chắc là vậy."
     scored = extract_profile_updates_with_confidence(hedged)
     assert "location" in scored and scored["location"][1] < 0.7
@@ -143,7 +138,7 @@ def test_bonus_b1_confidence_threshold_filters_uncertain_claims(tmp_path: Path) 
 
 
 def test_bonus_b2_controlled_memory_decay_for_stale_unreinforced_facts(tmp_path: Path) -> None:
-    """B2: stale unreinforced secondary facts decay after ttl_turns; pinned/reinforced stay."""
+    """Stale unreinforced secondary facts decay after ttl_turns; pinned and repeated facts stay."""
     cfg = make_config(tmp_path)
     adv = AdvancedAgent(cfg, force_offline=True, decay_ttl_turns=5)
 

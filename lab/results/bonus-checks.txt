@@ -9,4 +9,4 @@ collecting ... collected 6 items / 4 deselected / 2 selected
 lab/tests/student/test_agents.py::test_bonus_b1_confidence_threshold_filters_uncertain_claims PASSED [ 50%]
 lab/tests/student/test_agents.py::test_bonus_b2_controlled_memory_decay_for_stale_unreinforced_facts PASSED [100%]
 
-======================= 2 passed, 4 deselected in 0.20s =======================
+======================= 2 passed, 4 deselected in 0.29s =======================

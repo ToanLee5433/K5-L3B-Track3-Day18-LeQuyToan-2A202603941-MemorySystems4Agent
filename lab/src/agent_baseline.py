@@ -30,10 +30,7 @@ class BaselineAgent:
         self.langchain_agent = None
 
     def reply(self, user_id: str, thread_id: str, message: str) -> dict[str, Any]:
-        """Return the agent response and token accounting."""
-        if self.langchain_agent is not None and not self.force_offline:
-            # Optional live path intentionally omitted in core offline submission
-            pass
+        """Return agent response and token accounting for this thread."""
         return self._reply_offline(thread_id, message)
 
     def token_usage(self, thread_id: str) -> int:

@@ -75,13 +75,11 @@ class AdvancedAgent:
         turn_idx = self._user_turns.get(user_id, 0) + 1
         self._user_turns[user_id] = turn_idx
 
-        # 1. Extract confident profile updates (Bonus B1 threshold enforced)
         scored = extract_profile_updates_with_confidence(message)
         confident_updates = {
             k: v for k, (v, conf) in scored.items() if conf >= self.config.confidence_threshold
         }
 
-        # 2. Persist into per-user User.md (supporting optional Bonus B2 decay)
         existing_profile = self.profile_store.read_text(user_id)
         if confident_updates or self.decay_ttl_turns is not None:
             updated_profile = merge_profile_updates(
@@ -94,16 +92,9 @@ class AdvancedAgent:
             if updated_profile != existing_profile:
                 self.profile_store.write_text(user_id, updated_profile)
 
-        # 3. Append user message to thread compact memory
         self.compact_memory.append(tkey, "user", message)
-
-        # 4. Measure prompt context (User.md + summary + recent messages, user msg included once)
         turn_prompt = self._estimate_prompt_context_tokens(user_id, thread_id)
-
-        # 5. Generate response from persistent User.md + thread summary + recent messages
         reply_text = self._offline_response(user_id, thread_id, message)
-
-        # 6. Append assistant reply and update token accounting
         self.compact_memory.append(tkey, "assistant", reply_text)
         self.thread_tokens[thread_id] = (
             self.thread_tokens.get(thread_id, 0)
